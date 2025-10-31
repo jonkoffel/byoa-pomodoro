@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pomodoro Timer</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Oxygen, Ubuntu, Cantarell, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #ff6347 0%, #dc2626 100%);
+        color: white;
+      }
+
+      .container {
+        text-align: center;
+        padding: 2rem;
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 2rem;
+        font-weight: 300;
+      }
+
+      .timer {
+        font-size: 6rem;
+        font-weight: 300;
+        margin: 2rem 0;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.1em;
+      }
+
+      .controls {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+      }
+
+      button {
+        padding: 1rem 2rem;
+        font-size: 1.2rem;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+
+      button:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      button.start {
+        background: rgba(76, 175, 80, 0.8);
+      }
+
+      button.start:hover {
+        background: rgba(76, 175, 80, 1);
+      }
+
+      button.pause {
+        background: rgba(255, 152, 0, 0.8);
+      }
+
+      button.pause:hover {
+        background: rgba(255, 152, 0, 1);
+      }
+
+      .status {
+        margin-top: 1.5rem;
+        font-size: 1.2rem;
+        opacity: 0.9;
+      }
+
+      .intention-display {
+        font-size: 1.5rem;
+        font-weight: 300;
+        margin-bottom: 2rem;
+        padding: 1rem 2rem;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        backdrop-filter: blur(10px);
+        min-height: 3rem;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-style: italic;
+      }
+
+      .intention-display.show {
+        display: flex;
+      }
+
+      .intention-input-container {
+        margin-bottom: 2rem;
+      }
+
+      .intention-label {
+        display: block;
+        font-size: 1.1rem;
+        margin-bottom: 0.5rem;
+        opacity: 0.9;
+      }
+
+      .intention-input {
+        width: 100%;
+        max-width: 500px;
+        padding: 0.75rem 1rem;
+        font-size: 1.1rem;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        backdrop-filter: blur(10px);
+        font-family: inherit;
+        outline: none;
+        transition: all 0.3s ease;
+      }
+
+      .intention-input:focus {
+        border-color: rgba(255, 255, 255, 0.6);
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .intention-input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .intention-input-container.hide {
+        display: none;
+      }
+
+      .color-controls {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        padding: 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 200px;
+        z-index: 100;
+      }
+
+      .color-control-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .color-control-row label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+        white-space: nowrap;
+      }
+
+      .color-picker-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex: 1;
+      }
+
+      .color-picker {
+        width: 60px;
+        height: 40px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 6px;
+        cursor: pointer;
+        background: none;
+        padding: 0;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+
+      .color-picker::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+
+      .color-picker::-webkit-color-swatch {
+        border: none;
+        border-radius: 4px;
+      }
+
+      .color-picker::-moz-color-swatch {
+        border: none;
+        border-radius: 4px;
+      }
+
+      .gradient-toggle {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+      }
+
+      .gradient-toggle input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+      }
+
+      .color-control-row.hide {
+        display: none;
+      }
+
+      @media (max-width: 768px) {
+        .color-controls {
+          position: relative;
+          top: auto;
+          right: auto;
+          margin: 1rem auto 2rem;
+          max-width: 300px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="color-controls">
+      <div class="gradient-toggle">
+        <input type="checkbox" id="gradientToggle" />
+        <label for="gradientToggle">Use Gradient</label>
+      </div>
+      <div class="color-control-row">
+        <label for="color1">Color 1:</label>
+        <div class="color-picker-wrapper">
+          <input
+            type="color"
+            id="color1"
+            class="color-picker"
+            value="#ff6347"
+          />
+        </div>
+      </div>
+      <div class="color-control-row hide" id="color2Row">
+        <label for="color2">Color 2:</label>
+        <div class="color-picker-wrapper">
+          <input
+            type="color"
+            id="color2"
+            class="color-picker"
+            value="#dc2626"
+          />
+        </div>
+      </div>
+    </div>
+    <div class="container">
+      <h1>🍅 Pomodoro Timer</h1>
+      <div class="intention-display" id="intentionDisplay"></div>
+      <div class="intention-input-container" id="intentionInputContainer">
+        <label for="intentionInput" class="intention-label"
+          >What do you want to accomplish?</label
+        >
+        <input
+          type="text"
+          id="intentionInput"
+          class="intention-input"
+          placeholder="e.g., Finish writing the report, Review chapter 3..."
+        />
+      </div>
+      <div class="timer" id="timer">25:00</div>
+      <div class="status" id="status">Ready to focus</div>
+      <div class="controls">
+        <button id="startBtn" class="start">Start</button>
+        <button id="pauseBtn" class="pause" style="display: none">Pause</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <script>
+      const timerDisplay = document.getElementById("timer");
+      const statusDisplay = document.getElementById("status");
+      const startBtn = document.getElementById("startBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const intentionInput = document.getElementById("intentionInput");
+      const intentionDisplay = document.getElementById("intentionDisplay");
+      const intentionInputContainer = document.getElementById(
+        "intentionInputContainer"
+      );
+      const color1 = document.getElementById("color1");
+      const color2 = document.getElementById("color2");
+      const gradientToggle = document.getElementById("gradientToggle");
+      const color2Row = document.getElementById("color2Row");
+
+      let totalSeconds = 25 * 60; // 25 minutes in seconds
+      let intervalId = null;
+      let isRunning = false;
+      let currentIntention = "";
+      let useGradient = false; // Default to solid color
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, "0")}:${secs
+          .toString()
+          .padStart(2, "0")}`;
+      }
+
+      function updateDisplay() {
+        timerDisplay.textContent = formatTime(totalSeconds);
+      }
+
+      function updateBackground() {
+        const color1Value = color1.value;
+        const color2Value = color2.value;
+
+        if (useGradient) {
+          document.body.style.background = `linear-gradient(135deg, ${color1Value} 0%, ${color2Value} 100%)`;
+        } else {
+          document.body.style.background = color1Value;
+        }
+      }
+
+      function startTimer() {
+        if (isRunning) return;
+
+        // Get and store the intention
+        currentIntention = intentionInput.value.trim();
+
+        // Hide input, show display
+        intentionInputContainer.classList.add("hide");
+        if (currentIntention) {
+          intentionDisplay.textContent = `✨ ${currentIntention}`;
+          intentionDisplay.classList.add("show");
+        }
+
+        isRunning = true;
+        startBtn.style.display = "none";
+        pauseBtn.style.display = "inline-block";
+        statusDisplay.textContent = "Let's Get It Done!";
+
+        intervalId = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            updateDisplay();
+
+            if (totalSeconds === 0) {
+              pauseTimer();
+              statusDisplay.textContent = "🎉 Time's up! Take a break!";
+              // Optional: play a sound or notification
+              if (
+                "Notification" in window &&
+                Notification.permission === "granted"
+              ) {
+                new Notification("Pomodoro Complete!", {
+                  body: "Time for a break!",
+                  icon: "🍅",
+                });
+              }
+            }
+          }
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        isRunning = false;
+        startBtn.style.display = "inline-block";
+        pauseBtn.style.display = "none";
+        statusDisplay.textContent = "Paused";
+
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+      }
+
+      function resetTimer() {
+        pauseTimer();
+        totalSeconds = 25 * 60;
+        updateDisplay();
+        statusDisplay.textContent = "Ready to focus";
+
+        // Show input, hide display, clear intention
+        intentionInputContainer.classList.remove("hide");
+        intentionDisplay.classList.remove("show");
+        intentionInput.value = "";
+        currentIntention = "";
+      }
+
+      startBtn.addEventListener("click", startTimer);
+      pauseBtn.addEventListener("click", pauseTimer);
+      resetBtn.addEventListener("click", resetTimer);
+
+      // Allow Enter key to start the timer
+      intentionInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter" && !isRunning) {
+          startTimer();
+        }
+      });
+
+      // Color picker event listeners
+      color1.addEventListener("input", updateBackground);
+      color2.addEventListener("input", updateBackground);
+
+      gradientToggle.addEventListener("change", (e) => {
+        useGradient = e.target.checked;
+        if (useGradient) {
+          color2Row.classList.remove("hide");
+        } else {
+          color2Row.classList.add("hide");
+        }
+        updateBackground();
+      });
+
+      // Initialize gradient toggle (unchecked by default)
+      gradientToggle.checked = false;
+
+      // Request notification permission on load
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+
+      // Initialize display
+      updateDisplay();
+      updateBackground();
+    </script>
+  </body>
+</html>
